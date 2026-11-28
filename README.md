@@ -60,7 +60,7 @@ Production build: `npm run build && npm start`.
 | `NVIDIA_MODEL` | No | Force a text model for the advisor. By default the app picks one that your key can use. |
 | `NVIDIA_VISION_MODEL` | No | Force a vision model for the label scan. By default the app picks one that your key can use. |
 
-Without a key, the calculator, chart, warnings, recommender, student setup, sun data and the basic (no-AI) schedule suggestion all still work. The advisor and label scan show a clear "not configured" message. NVIDIA retires hosted models from time to time (for example, Llama 3.3 70B was scheduled for deprecation on 25 August 2026), so WattBudget asks NVIDIA which models your key can use and falls back through a preference list. Set `NVIDIA_MODEL` or `NVIDIA_VISION_MODEL` only if you want to force a specific model from build.nvidia.com.
+Without a key, the calculator, chart, warnings, recommender, student setup, sun data and the basic (no-AI) schedule suggestion all still work. The advisor and label scan show a clear "not configured" message. NVIDIA retires hosted models from time to time (for example, Llama 3.3 70B was scheduled for deprecation on 25 August 2026), so WattBudget lists the models your key can see, tries several candidates until one answers, and skips ones that return 404 (a model can still be listed after it has been retired). Set `NVIDIA_MODEL` or `NVIDIA_VISION_MODEL` only if you want to force a specific model from build.nvidia.com.
 
 ## Deploying to Vercel
 
@@ -76,7 +76,7 @@ Post-deploy checklist:
 - Scan a clear label photo, and try **Use my location** (browsers only allow location on HTTPS, which Vercel provides).
 - Open each bottom-bar view and refresh on `#planner` to confirm routing.
 
-Troubleshooting the AI features: open `/api/health` on your deployment. It reports whether a key is present and looks valid (it never shows the key), which models were found, and whether a test request worked. Common causes:
+Troubleshooting the AI features: open `/api/health` on your deployment. It reports whether a key is present and looks valid (it never shows the key), the full model list, and a status for each candidate model (200 means it answers; 404 means listed but retired). Common causes:
 
 - Environment variables only apply to new deployments: after adding or changing `NVIDIA_API_KEY`, redeploy.
 - A 401 or 403 means NVIDIA rejected the key. Create a fresh `nvapi-` key at build.nvidia.com, make sure the account is verified, paste it with no quotes or spaces, and redeploy.
