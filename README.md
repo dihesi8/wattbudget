@@ -57,10 +57,10 @@ Production build: `npm run build && npm start`.
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `NVIDIA_API_KEY` | For AI features | Free key from build.nvidia.com. Used by `/api/advisor` and `/api/scan`. |
-| `NVIDIA_MODEL` | No | Text model for the advisor. Default `meta/llama-3.3-70b-instruct`. |
-| `NVIDIA_VISION_MODEL` | No | Vision model for the label scan. Default `meta/llama-3.2-11b-vision-instruct`. |
+| `NVIDIA_MODEL` | No | Force a text model for the advisor. By default the app picks one that your key can use. |
+| `NVIDIA_VISION_MODEL` | No | Force a vision model for the label scan. By default the app picks one that your key can use. |
 
-Without a key, the calculator, chart, warnings, recommender, student setup, sun data and the basic (no-AI) schedule suggestion all still work. The advisor and label scan show a clear "not configured" message. If NVIDIA rejects a model name, pick another from its catalog and set the variable above.
+Without a key, the calculator, chart, warnings, recommender, student setup, sun data and the basic (no-AI) schedule suggestion all still work. The advisor and label scan show a clear "not configured" message. NVIDIA retires hosted models from time to time (for example, Llama 3.3 70B was scheduled for deprecation on 25 August 2026), so WattBudget asks NVIDIA which models your key can use and falls back through a preference list. Set `NVIDIA_MODEL` or `NVIDIA_VISION_MODEL` only if you want to force a specific model from build.nvidia.com.
 
 ## Deploying to Vercel
 
@@ -76,9 +76,16 @@ Post-deploy checklist:
 - Scan a clear label photo, and try **Use my location** (browsers only allow location on HTTPS, which Vercel provides).
 - Open each bottom-bar view and refresh on `#planner` to confirm routing.
 
+Troubleshooting the AI features: open `/api/health` on your deployment. It reports whether a key is present and looks valid (it never shows the key), which models were found, and whether a test request worked. Common causes:
+
+- Environment variables only apply to new deployments: after adding or changing `NVIDIA_API_KEY`, redeploy.
+- A 401 or 403 means NVIDIA rejected the key. Create a fresh `nvapi-` key at build.nvidia.com, make sure the account is verified, paste it with no quotes or spaces, and redeploy.
+- A 429 means the free tier (about 40 requests per minute) is busy; wait and retry.
+- If no model answers, check `/api/health` for the candidate list and set `NVIDIA_MODEL` to one that works.
+
 Deployment notes:
 
-- The API routes allow up to 30 seconds and apply a best-effort rate limit (20 requests per 10 minutes per IP, in memory per server instance) to protect the free key. For heavy traffic use a shared store such as Upstash Redis.
+- The API routes allow up to 60 seconds and apply a best-effort rate limit (20 requests per 10 minutes per IP, in memory per server instance) to protect the free key. For heavy traffic use a shared store such as Upstash Redis.
 - Security headers are set in `next.config.js`.
 - Open-Meteo's free service is for non-commercial use and requires attribution (already included). A commercial deployment needs one of their paid plans, and BigDataCloud's free client API is meant for moderate use from end-user devices.
 
@@ -94,6 +101,7 @@ app/
   icon.svg              favicon
   api/advisor/route.js  POST: setup summary in, review, tips and schedule plan out
   api/scan/route.js     POST: label photo in, appliance name and watts out
+  api/health/route.js   GET: checks the NVIDIA key and available models (no secrets)
 components/
   Logo.jsx  Faq.jsx  Footer.jsx   shared pieces shown on every view
   ScanAdd.jsx           label scan and manual add form
@@ -104,7 +112,7 @@ lib/
   calc.js               simulation (calc) and sizing (size)
   schedule.js           applyPlan (validates advisor plans), localPlan (no-AI), fmtWin
   solar.js              Open-Meteo and reverse geocoding, scenario helpers
-  llm.js                NVIDIA helper, JSON parsing, rate limit
+  llm.js                NVIDIA helper with model discovery and fallback, JSON parsing, rate limit, diagnostics
   icons.js              appliance SVG illustrations
 next.config.js          security headers
 ```
@@ -170,5 +178,3 @@ WattBudget has no accounts and no database. The browser stores only your last lo
 ## Credits and AI disclosure
 
 Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Place names by [BigDataCloud](https://www.bigdatacloud.com/). Built with AI assistance: design, code and documentation were drafted with Claude, and the in-app advisor and label scan run on NVIDIA-hosted models. Product names, specifications and prices are illustrative and taken from public listings.
-#   w a t t b u d g e t  
- 
