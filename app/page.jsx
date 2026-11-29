@@ -111,10 +111,10 @@ export default function Home(){
         <div className="k"><div><b>{rec.kva} kVA</b><span>Hybrid inverter</span></div><div><b>{rec.kwh} kWh</b><span>Lithium battery</span></div><div><b>{rec.np} × {rec.pw} W</b><span>Solar panels</span></div><div><b>{m0.day.toFixed(1)} kWh</b><span>Your daily use</span></div></div>
         {sun?<small>Panels sized for about {psh.toFixed(1)} peak sun hours a day in {sun.name} ({ML[mode]}).</small>:<small>Using a generic sun curve. <button className="lkb" style={{color:'var(--ac)'}} onClick={()=>setTab('sun')}>Set your location</button> for real sun data.</small>}
         <div className="adv" aria-live="polite">{busy?<p>The advisor is reviewing your setup…</p>:adv?.error?<p>{adv.error} The sizing above still works without the advisor.</p>:adv?<>
-          <p><b>{adv.verdict}</b></p>
-          {adv.issues?.length>0&&<><h3>Things to watch</h3><ul>{adv.issues.map((x,i)=><li key={i}><b>{x.title}.</b> {x.detail}</li>)}</ul></>}
-          {adv.suggestions?.length>0&&<><h3>Tips</h3><ul>{adv.suggestions.map((x,i)=><li key={i}><b>{x.title}.</b> {x.detail}</li>)}</ul></>}
-          {adv.schedule?.length>0&&<><h3>Better timing</h3><ul>{adv.schedule.map((x,i)=><li key={i}>{x}</li>)}</ul></>}</>:null}</div>
+          <p><b>{String(adv.verdict||'')}</b></p>
+          {adv.issues?.length>0&&<><h3>Things to watch</h3><ul>{adv.issues.map((x,i)=><li key={i}>{x.title&&<b>{x.title}. </b>}{x.detail}</li>)}</ul></>}
+          {adv.suggestions?.length>0&&<><h3>Tips</h3><ul>{adv.suggestions.map((x,i)=><li key={i}>{x.title&&<b>{x.title}. </b>}{x.detail}</li>)}</ul></>}
+          {adv.schedule?.length>0&&<><h3>Better timing</h3><ul>{adv.schedule.map((x,i)=><li key={i}>{String(x)}</li>)}</ul></>}</>:null}</div>
         <h3 style={{marginTop:26}}>Ready-made options that fit</h3>
         <div className="pk">{fit.length?fit.map((p,i)=><article key={p.n} className={i?'':'best'}><small>{i?'Also fits':'Closest fit'}</small><h3>{p.n}</h3><ul><li>{n(p.c)} W running, {n(p.s)} W surge</li><li>{p.k} kWh battery</li><li>{p.b}</li></ul>{p.price&&<small>Approx. {p.price}</small>}</article>):<article><h3>Too big for one package</h3><p className="mu">Your load is above the listed packages. Split heavy appliances across different hours, or ask for a custom system.</p></article>}</div>
         <div style={{marginTop:20}}><button className="btn2 btn-cut" onClick={()=>setTab('sim')}>See the simulation</button></div></div>)}

@@ -143,7 +143,7 @@ All calculations run in the browser from `lib/calc.js`:
 - The key stays on the server; the browser never sees it.
 - Scan results are never added automatically; you review them first.
 - A schedule plan is applied only if each appliance name matches exactly, only flexible loads move, and each keeps the same hours per day, so the AI can shift a load but cannot quietly cut its runtime. The preview shows the real before and after numbers from the simulator, and Undo restores the previous schedule.
-- Model output is parsed as JSON and rejected if malformed; the UI then shows an error and the manual or basic options remain.
+- Model output is parsed as JSON, then forced into a fixed text-only shape (models sometimes return objects where text is expected) and rejected if malformed; the UI then shows an error and the manual or basic options remain.
 
 ### Privacy
 
