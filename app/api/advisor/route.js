@@ -8,7 +8,7 @@ export async function POST(req){
     const raw=await req.text();
     if(raw.length>20000)return Response.json({error:'That setup is too large to review.'},{status:413});
     const summary=JSON.parse(raw);
-    const t=await nim('text',[{role:'system',content:SYS},{role:'user',content:JSON.stringify(summary)}],1000);
+    const t=await nim('text',[{role:'system',content:SYS},{role:'user',content:JSON.stringify(summary)}],1500);
     return Response.json(parseJson(t));
   }catch(e){
     console.error('advisor failed',e?.message,e?.status,e?.detail);

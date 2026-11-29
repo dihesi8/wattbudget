@@ -7,7 +7,7 @@ export async function POST(req){
     if(limited(req))return Response.json({error:'Too many scans. Please wait a few minutes and try again.'},{status:429});
     const {image}=await req.json();
     if(typeof image!=='string'||!image.startsWith('data:image/')||image.length>400000)return Response.json({error:'Use a smaller photo.'},{status:400});
-    const t=await nim('vision',[{role:'user',content:[{type:'text',text:PROMPT},{type:'image_url',image_url:{url:image}}]}],300);
+    const t=await nim('vision',[{role:'user',content:[{type:'text',text:PROMPT},{type:'image_url',image_url:{url:image}}]}],800);
     const o=parseJson(t);let w=Number(o.watts);const s=Number(o.surgeWatts);
     if(!(w>0)&&Number(o.volts)>0&&Number(o.amps)>0)w=o.volts*o.amps;
     if(!(w>0&&w<=20000))return Response.json({error:'No wattage found on that photo.'},{status:422});

@@ -76,7 +76,7 @@ Post-deploy checklist:
 - Scan a clear label photo, and try **Use my location** (browsers only allow location on HTTPS, which Vercel provides).
 - Open each bottom-bar view and refresh on `#planner` to confirm routing.
 
-Troubleshooting the AI features: open `/api/health` on your deployment. It reports whether a key is present and looks valid (it never shows the key), the full model list, and a status for each candidate model (200 means it answers; 404 means listed but retired). Common causes:
+Troubleshooting the AI features: open `/api/health` on your deployment. It reports whether a key is present and looks valid (it never shows the key), the full model list, and a status for each candidate model (200 means it answers; 200-empty means it replied with no text, usually a reasoning model that ran out of output; 404 means listed but retired). Common causes:
 
 - Environment variables only apply to new deployments: after adding or changing `NVIDIA_API_KEY`, redeploy.
 - A 401 or 403 means NVIDIA rejected the key. Create a fresh `nvapi-` key at build.nvidia.com, make sure the account is verified, paste it with no quotes or spaces, and redeploy.
