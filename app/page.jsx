@@ -6,6 +6,7 @@ import {applyPlan,localPlan,fmtWin} from '../lib/schedule';
 import {I,DEFS} from '../lib/icons';
 import ScanAdd from '../components/ScanAdd';
 import Student from '../components/Student';
+import SimChart from '../components/SimChart';
 import Logo from '../components/Logo';
 import Faq from '../components/Faq';
 import Footer from '../components/Footer';
@@ -19,14 +20,6 @@ const n=v=>Math.round(v).toLocaleString('en-NG');
 const nn=(v,a,b)=>{const x=parseInt(v,10);return isNaN(x)?a:Math.min(b,Math.max(a,x))};
 const uid=()=>Math.random().toString(36).slice(2);
 const SL=[['kwh','Battery (kWh)',1,30,.5],['kva','Inverter (kVA)',1,24,.5],['np','Solar panels',0,32,1],['pw','Panel size (W)',300,700,10]];
-function chart(m){const w=340,H=150,x=i=>5+i*(w-10)/23,y=v=>H-v*H/100,mx=Math.max(...m.L,...m.Sun,1);
-return `<svg viewBox="0 0 ${w} ${H+22}" role="img" aria-label="Battery charge across 24 hours">`+
-m.dead.map((d,i)=>d?`<rect x="${x(i)-6}" y="0" width="12" height="${H}" fill="var(--rd)" opacity=".18"/>`:'').join('')+
-`<path d="M${m.Sun.map((v,i)=>x(i)+','+(H-v/mx*H*.55)).join('L')}L${x(23)},${H}L${x(0)},${H}Z" fill="#ffc83d" opacity=".28"/>`+
-m.L.map((v,i)=>`<rect x="${x(i)-4}" y="${H-v/mx*H*.55}" width="8" height="${v/mx*H*.55}" rx="2" fill="var(--am)" opacity=".7"/>`).join('')+
-`<path d="M${m.soc.map((v,i)=>x(i)+','+y(v)).join('L')}" fill="none" stroke="var(--ac)" stroke-width="3.5" stroke-linejoin="round"/>`+
-[0,6,12,18,23].map(h=>`<text x="${x(h)}" y="${H+15}" font-size="10" text-anchor="middle" fill="var(--mu)">${h}:00</text>`).join('')+
-`<text x="6" y="12" font-size="10" fill="var(--mu)">Line: battery % · Bars: load · Yellow: solar</text></svg>`}
 export default function Home(){
   const [apps,setApps]=useState([]),[prev,setPrev]=useState(null),[pick,setPick]=useState(false),[asked,setAsked]=useState(false);
   const [own,setOwn]=useState(false),[hw,setHw]=useState(DEF),[sun,setSun]=useState(null),[mode,setMode]=useState('avg'),[adv,setAdv]=useState(null),[busy,setBusy]=useState(false);
@@ -120,7 +113,7 @@ export default function Home(){
         <div style={{marginTop:20}}><button className="btn2 btn-cut" onClick={()=>setTab('sim')}>See the simulation</button></div></div>)}
       {tab==='sim'&&(!has?need('Nothing to simulate yet'):<div className="tabc"><p className="mu" style={{margin:'0 0 10px'}}>Simulating with {own?'your own setup':'the recommended setup'}: {use.kva} kVA, {use.kwh} kWh, {use.np} × {use.pw} W panels. {sun?'Sun data for '+sun.name+' ('+ML[mode]+').':'Using a generic sun curve; set your location for real data.'}</p>
         <div className="k"><div><b>{n(m.pr)} W</b><span>Peak running load</span></div><div><b>{n(m.ps)} W</b><span>Peak with motor surge</span></div><div><b>{m.day.toFixed(1)} kWh</b><span>Used per day</span></div><div><b>{m.ne?m.aut.toFixed(1)+' h':'—'}</b><span>Night autonomy, no sun</span></div></div>
-        <div className="ch" dangerouslySetInnerHTML={{__html:chart(m)}}/>
+        <div className="ch"><SimChart m={m}/></div>
         {f.map((a,i)=><div key={i} className={'fg '+a[0]}>{a[1]}</div>)}
         {sug&&moved.length>0&&<div className="adv" aria-live="polite"><h3>Suggested schedule <small>({sug.src==='advisor'?'from the advisor':'basic suggestion, no AI'})</small></h3>
           <p>Lowest battery <b>{Math.round(m.mn)}% → {Math.round(ms.mn)}%</b> · hours flat <b>{m.dh} → {ms.dh}</b> · peak surge <b>{n(m.ps)} → {n(ms.ps)} W</b></p>

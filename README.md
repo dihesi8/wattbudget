@@ -13,7 +13,7 @@ Across much of Africa, reliable and clean power cannot be taken for granted, and
 - **Start empty, add what you use.** Pick appliances from a catalogue (TV, fridge, freezer, washing machine, water heater, AC, fans, bulbs, iron, microwave, blender, pump, laptop, router, decoder, phone charging), scan an appliance label with your camera, or type one in. Remove anything with the ✕ button.
 - **Type, do not tap.** Each appliance has quantity, watts each, hours per day and a start hour. It runs that many consecutive hours from its start time.
 - **Get recommendation.** Sizes a hybrid inverter (kVA), lithium battery (kWh) and solar panels from your loads, lists ready-made options that fit (including itel Power Tanks), and asks the AI advisor for a verdict, warnings and tips.
-- **Simulation.** Peak running load, peak with motor surge, daily kWh, night autonomy, and a 24-hour chart of battery %, load and solar. Flat-battery hours are shaded red, with warnings for surge, overload and thin margin.
+- **Simulation.** Peak running load, peak with motor surge, daily kWh, night autonomy, and an interactive 24-hour chart: a smooth battery curve on top, load against solar below, with night shaded and flat-battery hours in red. Tap or hover any hour for exact values. Flat-battery hours are shaded red, with warnings for surge, overload and thin margin.
 - **Sun at your location.** Search a town or use your device location. The simulation and panel sizing then use real hourly sunshine (average, sunniest or cloudiest of the next 7 days) from Open-Meteo instead of a generic curve. A device location is turned into a place name such as "Warri, Delta, Nigeria". The last location is remembered in your browser. The Sun panel appears in both the Planner and My setup.
 - **Apply suggested schedule.** Moves flexible loads (washer, pump, iron, water heater, microwave, blender) to better start times, previews the before and after numbers, and can be undone. A built-in no-AI rule is used if the advisor is unavailable.
 - **Student setup.** Add laptops, phones, cameras, speakers and similar gadgets to see watts, energy per hour and per day, and which itel power tank (130W/320Wh, 500W/1000Wh or 1000W/2000Wh) fits, with runtime and a solar recharge tip.
@@ -104,6 +104,7 @@ app/
   api/health/route.js   GET: checks the NVIDIA key and available models (no secrets)
 components/
   Logo.jsx  Faq.jsx  Footer.jsx   shared pieces shown on every view
+  SimChart.jsx          the simulation chart (smooth SVG, hover or tap readout)
   ScanAdd.jsx           label scan and manual add form
   SunPanel.jsx          location search, place name and sun scenarios
   Student.jsx           student gadget calculator and itel tank recommendation
